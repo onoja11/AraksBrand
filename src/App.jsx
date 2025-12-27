@@ -5,19 +5,20 @@ import {
   MessageSquare, Share2, Award, ArrowRight, CheckCircle2,
   Facebook, Twitter, Instagram, Linkedin, Globe,
   Box, Triangle, Hexagon, Circle, Layers, MoveRight, 
-  Plus, MapPin, Phone
+  Plus, MapPin, Phone, ChevronLeft, ChevronRight, Terminal
 } from 'lucide-react';
 import './App.css';
 
 /* --- CSS for Custom Animations & Fonts --- */
 const customStyles = `
-  /* 1. Import Google Fonts: Outfit (Headings) & Plus Jakarta Sans (Body) */
-  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+  /* 1. Import Google Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
   /* 2. Apply Fonts Globally */
   :root {
     --font-heading: 'Outfit', sans-serif;
     --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
   }
 
   body {
@@ -28,7 +29,11 @@ const customStyles = `
     font-family: var(--font-heading);
   }
 
-  /* 3. Existing Animations */
+  .mono-font {
+    font-family: var(--font-mono);
+  }
+
+  /* 3. Animations */
   @keyframes marquee {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -36,19 +41,29 @@ const customStyles = `
   .animate-marquee {
     animation: marquee 40s linear infinite;
   }
+  
   .grid-bg {
-    background-size: 60px 60px;
-    background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px),
-                      linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+    background-size: 80px 80px;
+    background-image: 
+      linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
   }
   
-  /* Smooth Fade Up Animation */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
   }
-  .animate-fade-up {
-    animation: fadeUp 0.8s ease-out forwards;
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* Image Reveal Animation */
+  @keyframes reveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  .animate-reveal {
+    animation: reveal 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
   }
 `;
 
@@ -57,27 +72,32 @@ const customStyles = `
 const HERO_SLIDES = [
   {
     id: "01",
-    title: "Creative & Stunning Designs",
-    subtitle: "We develop powerful, flawless and highly-scalable websites.",
-    tag: "Development"
+    title: "DIGITAL \nEVOLUTION",
+    subtitle: "We engineer flawless, scalable digital ecosystems.",
+    tag: "DEVELOPMENT",
+    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=1000"
   },
   {
     id: "02",
-    title: "Proper Designs for Business",
-    subtitle: "We cater e-commerce businesses with eCommerce solutions.",
-    tag: "eCommerce"
+    title: "COMMERCE \nREDEFINED",
+    subtitle: "We cater e-commerce businesses with next-gen solutions.",
+    tag: "ECOMMERCE",
+    // UPDATED IMAGE HERE
+    image: "https://images.unsplash.com/photo-1556742031-c6961e8560b0?auto=format&fit=crop&q=80&w=1000" 
   },
   {
     id: "03",
-    title: "Get More Exposure",
-    subtitle: "We help businesses to build a powerful Online Brand through Online Marketing.",
-    tag: "Marketing"
+    title: "BRAND \nVELOCITY",
+    subtitle: "Building powerful online authority through data-driven marketing.",
+    tag: "MARKETING",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1000"
   },
   {
     id: "04",
-    title: "Innovative & Interactive",
-    subtitle: "We design enchanting, appealing graphics and user-friendly web pages.",
-    tag: "UI/UX"
+    title: "VISUAL \nIMPACT",
+    subtitle: "Enchanting graphics and user-friendly interfaces.",
+    tag: "UI/UX DESIGN",
+    image: "https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&q=80&w=1000"
   }
 ];
 
@@ -102,15 +122,14 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="fixed w-full z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200">
+    <nav className="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 transition-all duration-300">
       <div className="container mx-auto px-6 h-24 flex justify-between items-center">
         <div className="flex items-center gap-3">
-          {/* LOGO IMPLEMENTATION */}
           <a href="#" className="flex items-center gap-3 group">
             <img 
               src="https://araksbrand.com/services/wp-content/uploads/2023/12/Araks-Logo-icon.png" 
               alt="Araks Brand Logo" 
-              className="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+              className="h-10 w-auto object-contain group-hover:rotate-12 transition-transform duration-500"
             />
             <span className="text-xl font-extrabold tracking-tighter text-slate-900 uppercase brand-font">
               Araks<span className="text-blue-600">Brand</span>
@@ -120,28 +139,26 @@ const Navbar = () => {
 
         {/* Desktop Menu */}
         <div className="hidden lg:flex items-center gap-8">
-          {['Home', 'About Us', 'Services', 'Projects', 'Testimonial', 'Store', 'Blog', 'Contact Us'].map((item) => (
-            <a key={item} href={`#${item.replace(' ', '').toLowerCase()}`} className="text-xs font-bold text-slate-500 hover:text-blue-600 uppercase tracking-widest transition-colors relative group brand-font">
+          {['Home', 'About', 'Services', 'Projects', 'Contact'].map((item) => (
+            <a key={item} href={`#${item.toLowerCase()}`} className="text-xs font-bold text-slate-500 hover:text-blue-600 uppercase tracking-widest transition-colors relative group brand-font">
               {item}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+              <span className="absolute -bottom-2 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
             </a>
           ))}
-          <button className="bg-slate-900 text-white px-6 py-3 text-xs font-bold uppercase tracking-wider hover:bg-blue-600 transition-colors shadow-lg shadow-blue-900/10">
+          <button className="bg-slate-900 text-white px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-blue-600 transition-colors shadow-lg hover:shadow-blue-600/20 clip-path-slant">
             Let's Talk
           </button>
         </div>
 
-        {/* Mobile Toggle */}
         <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden text-slate-900">
           {isOpen ? <X /> : <Menu />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       {isOpen && (
-        <div className="fixed inset-0 top-24 bg-white z-40 p-8 flex flex-col gap-6 overflow-y-auto">
-          {['Home', 'About Us', 'Services', 'Projects', 'Testimonial', 'Store', 'Blog', 'Contact Us'].map((item) => (
-            <a key={item} href="#" className="text-2xl font-bold text-slate-900 hover:text-blue-600 border-b border-slate-100 pb-4">
+        <div className="fixed inset-0 top-24 bg-white z-40 p-8 flex flex-col gap-6 overflow-y-auto border-t border-slate-100">
+          {['Home', 'About', 'Services', 'Projects', 'Contact'].map((item) => (
+            <a key={item} href="#" className="text-3xl font-black text-slate-900 hover:text-blue-600">
               {item}
             </a>
           ))}
@@ -152,129 +169,194 @@ const Navbar = () => {
 };
 
 const Hero = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [current, setCurrent] = useState(0);
 
+  // Auto-slide functionality
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(interval);
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
   }, []);
 
+  const nextSlide = () => setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
+  const prevSlide = () => setCurrent((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+
   return (
-    <header className="relative w-full min-h-screen pt-24 flex flex-col bg-white overflow-hidden">
+    <header className="relative w-full min-h-screen pt-24 flex items-center bg-white overflow-hidden">
       <style>{customStyles}</style>
-      <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
+      
+      {/* 1. Architectural Grid Background */}
+      <div className="absolute inset-0 grid-bg opacity-30 pointer-events-none" />
+      
+      {/* 2. Decorative "Tech" Lines */}
+      <div className="absolute top-0 left-12 w-px h-full bg-slate-200 hidden xl:block" />
+      <div className="absolute top-0 right-12 w-px h-full bg-slate-200 hidden xl:block" />
+      <div className="absolute top-1/2 left-0 w-full h-px bg-slate-200 hidden md:block" />
 
-      <div className="flex-1 container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12 items-center relative z-10">
+      <div className="container mx-auto px-6 relative z-10 h-full flex flex-col justify-center py-12">
         
-        {/* Left: Dynamic Content */}
-        <div className="lg:col-span-8 py-12 lg:py-0">
-          <div className="mb-6 flex items-center gap-3 animate-fade-up">
-             <div className="w-2 h-2 bg-emerald-500 animate-pulse rounded-full"></div>
-             <span className="font-mono text-xs text-blue-600 uppercase tracking-widest">
-               Future Ready • {HERO_SLIDES[activeIndex].tag}
-             </span>
+        {/* Main Content Layout */}
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left: Typography & Controls */}
+          <div className="lg:col-span-7 relative">
+            {/* Status Tag */}
+            <div className="flex items-center gap-3 mb-8">
+               <div className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-full flex items-center gap-2">
+                 <div className="w-1.5 h-1.5 bg-emerald-500 animate-pulse rounded-full"></div>
+                 <span className="mono-font text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                   System Online • v2.0
+                 </span>
+               </div>
+               <span className="mono-font text-[10px] text-blue-600 uppercase tracking-widest font-bold">
+                 // {HERO_SLIDES[current].tag}
+               </span>
+            </div>
+
+            {/* Massive Heading with Staggered Reveal */}
+            <div className="relative overflow-hidden mb-8">
+                {HERO_SLIDES.map((slide, index) => (
+                    <div 
+                      key={index}
+                      className={`transition-all duration-700 ease-out transform ${
+                        index === current ? 'opacity-100 translate-y-0 relative' : 'opacity-0 translate-y-full absolute top-0 left-0'
+                      }`}
+                    >
+                      <h1 className="text-6xl md:text-8xl xl:text-9xl font-black text-slate-900 leading-[0.85] tracking-tighter whitespace-pre-line">
+                        {slide.title}
+                        <span className="text-blue-600">.</span>
+                      </h1>
+                    </div>
+                ))}
+            </div>
+
+            {/* Subtitle & CTA */}
+            <div className="max-w-md bg-white/80 backdrop-blur-sm p-4 border-l-4 border-blue-600">
+               <p className="text-lg text-slate-600 font-medium leading-relaxed mb-6">
+                 {HERO_SLIDES[current].subtitle}
+               </p>
+               <div className="flex items-center gap-6">
+                  <button className="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-900 hover:text-blue-600 transition-colors">
+                    Start Project <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  </button>
+                  <button className="group flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors">
+                    Read Manifesto
+                  </button>
+               </div>
+            </div>
+
+            {/* Navigation Buttons */}
+            <div className="flex gap-2 mt-12">
+               <button onClick={prevSlide} className="w-12 h-12 border border-slate-200 flex items-center justify-center hover:bg-slate-900 hover:text-white transition-all">
+                  <ChevronLeft size={20} />
+               </button>
+               <button onClick={nextSlide} className="w-12 h-12 border border-slate-200 flex items-center justify-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all">
+                  <ChevronRight size={20} />
+               </button>
+            </div>
           </div>
 
-          <div className="relative h-[220px] md:h-[300px]">
+          {/* Right: Architectural Image Card */}
+          <div className="lg:col-span-5 relative h-[400px] md:h-[500px] lg:h-[600px] w-full">
+            {/* The Floating Card */}
             {HERO_SLIDES.map((slide, index) => (
-              <div 
-                key={index}
-                className={`absolute top-0 left-0 w-full transition-all duration-700 ease-in-out transform ${
-                  index === activeIndex ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-                }`}
-              >
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-slate-900 leading-[0.95] tracking-tight mb-8">
-                  {slide.title}
-                </h1>
-                <p className="text-lg text-slate-500 max-w-lg leading-relaxed border-l-4 border-blue-600 pl-6 font-medium">
-                  {slide.subtitle}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 flex flex-wrap gap-4 animate-fade-up" style={{animationDelay: '0.2s'}}>
-            <button className="px-8 py-4 bg-blue-600 text-white font-bold text-sm uppercase tracking-widest hover:bg-slate-900 transition-all flex items-center gap-2 shadow-xl shadow-blue-500/20">
-              Get Quote <ArrowUpRight size={16} />
-            </button>
-            <button className="px-8 py-4 bg-transparent border border-slate-200 text-slate-900 font-bold text-sm uppercase tracking-widest hover:border-emerald-500 hover:text-emerald-600 transition-all">
-              Our Projects
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Technical Visuals */}
-        <div className="lg:col-span-4 hidden lg:flex flex-col gap-4 border-l border-slate-200 pl-12 h-full justify-center">
-            {HERO_SLIDES.map((slide, idx) => (
                 <div 
-                    key={idx} 
-                    onClick={() => setActiveIndex(idx)}
-                    className={`cursor-pointer transition-all duration-300 group ${idx === activeIndex ? 'translate-x-4' : 'opacity-40 hover:opacity-100'}`}
+                    key={index}
+                    className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                        index === current ? 'opacity-100 translate-x-0 rotate-0' : 'opacity-0 translate-x-20 rotate-6'
+                    }`}
                 >
-                    <span className="font-mono text-xs text-slate-400 mb-1 block">0{idx + 1}</span>
-                    <h3 className={`text-xl font-bold ${idx === activeIndex ? 'text-blue-600' : 'text-slate-800'}`}>
-                        {slide.tag}
-                    </h3>
-                    <div className={`h-1 bg-gradient-to-r from-blue-600 to-emerald-400 mt-2 transition-all duration-500 ${idx === activeIndex ? 'w-full' : 'w-0'}`} />
+                    {/* Image Container with "Tech" Border */}
+                    <div className="relative w-full h-full bg-slate-900 p-2 shadow-2xl shadow-blue-900/20">
+                        <div className="absolute top-0 left-0 w-full h-full border border-slate-700 opacity-50 pointer-events-none z-20"></div>
+                        {/* Corner Markers */}
+                        <Plus className="absolute -top-3 -left-3 text-blue-600 z-30" size={24} />
+                        <Plus className="absolute -bottom-3 -right-3 text-blue-600 z-30" size={24} />
+                        
+                        <img 
+                            src={slide.image} 
+                            alt={slide.title} 
+                            className="w-full h-full object-cover opacity-80 mix-blend-overlay hover:opacity-100 hover:mix-blend-normal transition-all duration-700"
+                        />
+                        
+                        {/* Overlay Info on Image */}
+                        <div className="absolute bottom-6 left-6 z-20">
+                            <h3 className="text-white text-4xl font-black">{index + 1}</h3>
+                            <p className="text-emerald-400 mono-font text-xs uppercase tracking-widest">/ Araks_System_Node</p>
+                        </div>
+                    </div>
                 </div>
             ))}
+            
+            {/* Decorative Behind Blob */}
+            <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-blue-100/50 rounded-full blur-3xl" />
+          </div>
         </div>
+      </div>
+      
+      {/* Bottom Ticker */}
+      <div className="absolute bottom-0 w-full border-t border-slate-200 bg-white py-3 overflow-hidden">
+         <div className="flex animate-marquee whitespace-nowrap gap-12 text-xs font-bold uppercase tracking-widest text-slate-400">
+             <span>Web Development</span> <Plus size={10} />
+             <span>Cloud Architecture</span> <Plus size={10} />
+             <span>UI/UX Strategy</span> <Plus size={10} />
+             <span>Brand Identity</span> <Plus size={10} />
+             <span>React Native</span> <Plus size={10} />
+             <span>Next.js Experts</span> <Plus size={10} />
+             <span>Web Development</span> <Plus size={10} />
+             <span>Cloud Architecture</span> <Plus size={10} />
+         </div>
       </div>
     </header>
   );
 };
 
 const About = () => (
-  <section id="aboutus" className="py-32 bg-slate-50 relative border-t border-slate-200">
+  <section id="about" className="py-32 bg-slate-50 relative border-t border-slate-200">
     <div className="container mx-auto px-6">
       <div className="grid lg:grid-cols-2 gap-20 items-start">
         <div className="relative group">
-          <div className="absolute -top-6 -left-6 w-full h-full border-2 border-slate-200 z-0 hidden lg:block group-hover:border-blue-600 transition-colors duration-500"></div>
+          {/* Tech Border Effect */}
+          <div className="absolute -top-4 -left-4 w-24 h-24 border-t-4 border-l-4 border-blue-600 z-0 transition-all duration-500 group-hover:w-full group-hover:h-full"></div>
+          
           <img 
             src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=1000" 
             alt="Office" 
             className="relative z-10 w-full grayscale group-hover:grayscale-0 transition-all duration-700 shadow-2xl"
           />
-          <div className="absolute bottom-0 right-0 bg-blue-600 text-white p-8 z-20 max-w-xs hidden md:block shadow-lg">
-             <p className="font-bold text-2xl leading-tight">Empowering Brands Since 2018</p>
-          </div>
         </div>
 
         <div className="pt-8">
           <div className="flex items-center gap-2 mb-6">
-            <span className="h-px w-12 bg-emerald-500"></span>
-            <span className="text-emerald-600 font-bold uppercase tracking-widest text-xs">Welcome To</span>
+            <Terminal size={16} className="text-blue-600" />
+            <span className="text-blue-600 font-bold uppercase tracking-widest text-xs mono-font">About The Agency</span>
           </div>
           
-          <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-8 leading-tight">
-            Araks Brand<span className="text-blue-600">.</span><br />
-            <span className="text-2xl md:text-3xl text-slate-400 font-normal block mt-2">Make IT Yours.</span>
+          <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-8 leading-[0.9]">
+            WE BUILD DIGITAL <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-500">REALITIES.</span>
           </h2>
 
-          <div className="space-y-6 text-slate-600 leading-relaxed mb-10 text-lg">
-            <p className="font-bold text-xl text-slate-900">
-              A Leading Web Development and IT Consulting Brand.
+          <div className="space-y-6 text-slate-600 leading-relaxed text-lg">
+            <p className="font-bold text-slate-900">
+              Araks Brand is a global provider of IT services and Enterprise Solutions.
             </p>
             <p>
-              Araks brand guides small businesses and large organizations in beginning the journey of business and technology transformation in order to accelerate their path to success. We assist businesses in developing new competencies and embracing tomorrow’s technology needs today.
-            </p>
-            <p>
-              We are a global provider of IT services and Enterprise Solutions to diverse industry domains such as:
+              We guide small businesses and large organizations through the journey of business and technology transformation. We don't just write code; we assist businesses in developing new competencies and embracing tomorrow’s technology needs today.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-2 mb-10">
-            {['eLearning', 'Real Estate', 'Healthcare', 'Retail', 'Oil & Gas', 'Energy & Utilities', 'Travel', 'Transportation', 'Hospitality'].map(item => (
-              <div key={item} className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wide">
-                <CheckCircle2 size={14} className="text-blue-600" /> {item}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-2 my-10 border-t border-slate-200 pt-8">
+            {['eLearning', 'Real Estate', 'Healthcare', 'Retail', 'Oil & Gas', 'Energy', 'Travel', 'Hospitality'].map(item => (
+              <div key={item} className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide hover:text-blue-600 transition-colors cursor-default">
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div> {item}
               </div>
             ))}
           </div>
 
-          <button className="text-blue-600 font-bold uppercase text-xs tracking-widest border-b-2 border-blue-600 pb-1 hover:text-slate-900 hover:border-slate-900 transition-all">
-            Learn More
+          <button className="text-slate-900 font-bold uppercase text-xs tracking-widest border-b-2 border-slate-900 pb-1 hover:text-blue-600 hover:border-blue-600 transition-all">
+            Read Our Story
           </button>
         </div>
       </div>
@@ -285,12 +367,19 @@ const About = () => (
 const Services = () => (
   <section id="services" className="bg-white border-t border-slate-200">
     <div className="container mx-auto px-6 py-24">
-      <div className="max-w-3xl mb-20">
-        <h4 className="text-blue-600 font-bold uppercase tracking-widest text-xs mb-4">Our Services</h4>
-        <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-6">Empower Your Brand with Our IT Solutions.</h2>
-        <p className="text-slate-500 text-xl font-light">
-          We cover a wide range of IT services, from designing a logo to marketing your brand and selling products. We are not the only ones who provide digital services, but we do everything well, which sets us apart.
-        </p>
+      <div className="flex flex-col md:flex-row justify-between items-end mb-20">
+        <div className="max-w-2xl">
+           <h4 className="text-blue-600 font-bold uppercase tracking-widest text-xs mb-4 mono-font">// Capabilities</h4>
+           <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-6 leading-[0.9]">
+             FULL STACK <br/> INNOVATION
+           </h2>
+           <p className="text-slate-500 text-lg">
+             We are not the only ones who provide digital services, but we do everything well. That sets us apart.
+           </p>
+        </div>
+        <div className="hidden md:block pb-2">
+           <ArrowRight size={48} className="text-slate-200" />
+        </div>
       </div>
     </div>
 
@@ -299,24 +388,25 @@ const Services = () => (
       {SERVICES.map((service, index) => (
         <div 
           key={index} 
-          className="group border-b border-r border-slate-200 p-10 hover:bg-slate-50 transition-all duration-300 relative overflow-hidden"
+          className="group border-b border-r border-slate-200 p-12 hover:bg-slate-50 transition-all duration-300 relative overflow-hidden"
         >
-          {/* Hover Crosshair Decoration */}
-          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Plus size={12} className="text-blue-600" />
-          </div>
+          {/* Active indicator */}
+          <div className="absolute left-0 top-0 w-1 h-0 bg-blue-600 transition-all duration-300 group-hover:h-full"></div>
 
-          <div className="w-12 h-12 bg-slate-100 text-slate-900 flex items-center justify-center mb-8 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
-            <service.icon size={24} />
+          <div className="flex justify-between items-start mb-8">
+             <div className="w-14 h-14 bg-slate-100 text-slate-900 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+               <service.icon size={28} strokeWidth={1.5} />
+             </div>
+             <span className="mono-font text-xs text-slate-300 font-bold">0{index + 1}</span>
           </div>
           
           <h3 className="text-xl font-bold text-slate-900 mb-4 pr-4">{service.title}</h3>
-          <p className="text-slate-500 text-sm leading-relaxed mb-6 font-medium">
+          <p className="text-slate-500 text-sm leading-relaxed mb-8 font-medium">
             {service.desc}
           </p>
 
-          <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-            Get Quote <ArrowRight size={14} />
+          <div className="flex items-center gap-2 text-slate-900 font-bold text-xs uppercase tracking-widest group-hover:text-blue-600 transition-colors">
+            View Details <MoveRight size={14} className="transition-transform group-hover:translate-x-2"/>
           </div>
         </div>
       ))}
@@ -325,18 +415,29 @@ const Services = () => (
 );
 
 const CTA = () => (
-  <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
-    <div className="absolute top-0 right-0 w-1/2 h-full bg-slate-800 skew-x-12 translate-x-1/4 opacity-50"></div>
+  <section className="py-32 bg-slate-900 text-white relative overflow-hidden">
+    <div className="absolute inset-0 grid-bg opacity-10 pointer-events-none" />
+    <div className="absolute top-0 right-0 w-1/2 h-full bg-blue-900/20 blur-3xl rounded-full translate-x-1/3"></div>
+
     <div className="container mx-auto px-6 relative z-10 text-center">
-      <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight mb-6">Let Us Create Your <br/>Unique Designs</h2>
+      <div className="inline-block px-4 py-1 border border-slate-700 rounded-full mb-8">
+         <span className="mono-font text-xs text-emerald-400">OPEN FOR NEW PROJECTS</span>
+      </div>
+      
+      <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tight mb-8 leading-[0.9]">
+        Let's Create <br/>
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Something Iconic</span>
+      </h2>
+      
       <p className="text-slate-400 max-w-2xl mx-auto mb-12 text-xl font-light">
-        Experts in making your ideas a reality, let us work together to make your design dreams a reality.
+        Experts in making your ideas a reality. Let's work together to define your digital future.
       </p>
+      
       <div className="flex flex-col md:flex-row gap-6 justify-center">
-        <button className="px-10 py-5 bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold uppercase tracking-widest text-sm hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] transition-shadow">
+        <button className="px-10 py-5 bg-blue-600 text-white font-bold uppercase tracking-widest text-sm hover:bg-white hover:text-slate-900 transition-all shadow-[0_0_40px_rgba(37,99,235,0.3)]">
           Start Project
         </button>
-        <button className="px-10 py-5 bg-transparent border border-slate-700 text-white font-bold uppercase tracking-widest text-sm hover:bg-white hover:text-slate-900 transition-colors">
+        <button className="px-10 py-5 bg-transparent border border-slate-700 text-white font-bold uppercase tracking-widest text-sm hover:border-white transition-colors">
           Contact Us
         </button>
       </div>
@@ -355,17 +456,18 @@ const Clients = () => {
   ];
 
   return (
-    <section className="py-20 bg-white border-b border-slate-200 overflow-hidden">
-      <div className="container mx-auto px-6 mb-12 text-center">
-        <h4 className="text-slate-400 font-bold uppercase tracking-widest text-xs">Some of the Clients We Serve</h4>
+    <section className="py-24 bg-white border-b border-slate-200 overflow-hidden">
+      <div className="container mx-auto px-6 mb-16 flex items-end justify-between border-b border-slate-100 pb-4">
+        <h4 className="text-slate-900 font-bold uppercase tracking-widest text-sm">Trusted Partners</h4>
+        <span className="mono-font text-xs text-slate-400">SCROLL_X</span>
       </div>
       
       <div className="relative w-full overflow-hidden">
-        <div className="flex animate-marquee whitespace-nowrap gap-24 items-center">
+        <div className="flex animate-marquee whitespace-nowrap gap-32 items-center">
           {[...clients, ...clients, ...clients, ...clients].map((client, i) => (
-            <div key={i} className="flex items-center gap-3 opacity-50 hover:opacity-100 transition-opacity duration-300 grayscale hover:grayscale-0">
-              <client.icon strokeWidth={1.5} size={40} className="text-blue-600" />
-              <span className="text-2xl font-bold tracking-tight text-slate-900">{client.name}</span>
+            <div key={i} className="flex items-center gap-4 opacity-40 hover:opacity-100 transition-opacity duration-300 cursor-pointer group">
+              <client.icon strokeWidth={1} size={48} className="text-slate-900 group-hover:text-blue-600 transition-colors" />
+              <span className="text-3xl font-black tracking-tight text-slate-900">{client.name}</span>
             </div>
           ))}
         </div>
@@ -377,25 +479,26 @@ const Clients = () => {
 const Newsletter = () => (
   <section className="py-24 bg-slate-50 border-b border-slate-200">
     <div className="container mx-auto px-6">
-      <div className="max-w-4xl mx-auto bg-white border border-slate-200 p-8 md:p-16 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-blue-600 to-emerald-400"></div>
+      <div className="max-w-4xl mx-auto bg-white border border-slate-200 shadow-2xl shadow-slate-200/50 p-12 md:p-16 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-600 to-emerald-400"></div>
+        
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-black text-slate-900 mb-2">Join Our Success</h2>
-          <p className="text-slate-500 font-medium">Subscribe to Araks brand newsletter and get our latest best and best offers.</p>
+          <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">Join Our Success</h2>
+          <p className="text-slate-500 font-medium">Subscribe to Araks brand newsletter for market-leading insights.</p>
         </div>
 
-        <form className="grid md:grid-cols-3 gap-4">
+        <form className="grid md:grid-cols-3 gap-0 border border-slate-200">
           <input 
             type="text" 
             placeholder="Name" 
-            className="w-full bg-slate-50 border border-slate-200 p-4 font-medium focus:outline-none focus:border-blue-600 transition-colors"
+            className="w-full bg-white p-6 font-medium focus:outline-none focus:bg-slate-50 transition-colors border-b md:border-b-0 md:border-r border-slate-200"
           />
           <input 
             type="email" 
             placeholder="Email" 
-            className="w-full bg-slate-50 border border-slate-200 p-4 font-medium focus:outline-none focus:border-blue-600 transition-colors"
+            className="w-full bg-white p-6 font-medium focus:outline-none focus:bg-slate-50 transition-colors border-b md:border-b-0 md:border-r border-slate-200"
           />
-          <button className="bg-slate-900 text-white font-bold uppercase tracking-widest hover:bg-blue-600 transition-colors">
+          <button className="bg-slate-900 text-white font-bold uppercase tracking-widest hover:bg-blue-600 transition-colors py-6 md:py-0">
             Send
           </button>
         </form>
@@ -411,20 +514,19 @@ const Footer = () => (
         {/* Brand */}
         <div>
           <div className="flex items-center gap-2 mb-6">
-            {/* LOGO IMPLEMENTATION */}
             <img 
               src="https://araksbrand.com/services/wp-content/uploads/2023/12/Araks-Logo-icon.png" 
               alt="Araks Brand Logo" 
-              className="h-10 w-auto object-contain"
+              className="h-8 w-auto object-contain grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all"
             />
             <span className="text-lg font-bold text-slate-900 brand-font">AraksBrand</span>
           </div>
           <p className="text-slate-500 text-sm leading-relaxed mb-6 font-medium">
-            A Leading Web Development and IT Consulting Brand. Accelerating your path to success since 2018.
+            Accelerating your path to success since 2018.
           </p>
           <div className="flex gap-4">
             {[Twitter, Facebook, Instagram, Linkedin].map((Icon, i) => (
-              <a key={i} href="#" className="w-10 h-10 border border-slate-200 flex items-center justify-center text-slate-400 hover:border-blue-600 hover:text-blue-600 transition-all">
+              <a key={i} href="#" className="w-10 h-10 border border-slate-200 flex items-center justify-center text-slate-400 hover:border-slate-900 hover:text-slate-900 transition-all">
                 <Icon size={18} />
               </a>
             ))}
@@ -476,11 +578,11 @@ const Footer = () => (
         </div>
       </div>
 
-      <div className="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-mono text-slate-400">
-        <p>Copyright © 2025 Araks Brand</p>
+      <div className="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs mono-font text-slate-400">
+        <p>© 2025 ARAKS BRAND SYSTEM.</p>
         <div className="flex gap-6">
-          <a href="#" className="hover:text-blue-600">PRIVACY POLICY</a>
-          <a href="#" className="hover:text-blue-600">TERMS OF USE</a>
+          <a href="#" className="hover:text-blue-600">PRIVACY PROTOCOL</a>
+          <a href="#" className="hover:text-blue-600">TERMS OF ENGAGEMENT</a>
         </div>
       </div>
     </div>
@@ -491,7 +593,7 @@ const Footer = () => (
 
 const App = () => {
   return (
-    <div className="font-sans antialiased text-slate-900 bg-white selection:bg-emerald-200 selection:text-emerald-900">
+    <div className="font-sans antialiased text-slate-900 bg-white selection:bg-blue-600 selection:text-white">
       <Navbar />
       <main>
         <Hero />
